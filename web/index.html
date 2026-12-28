@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dual-Machine Local AI VRAM Scheduling &amp; Utilization Simulator (SW-04)</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #4b5563;
+    --border: #e5e7eb;
+    --blue: #0072b2;
+    --orange: #d55e00;
+    --teal: #009e73;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { margin-bottom: 20px; }
+  h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.93rem; margin: 0; }
+  .banner {
+    background: #eef6fb;
+    border-left: 4px solid var(--blue);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    color: #1f2937;
+    margin: 14px 0 20px;
+  }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .preset-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 { margin: 0 0 14px; font-size: 1.05rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .control { margin-bottom: 13px; }
+  .control-head { display: flex; justify-content: space-between; font-size: 0.87rem; margin-bottom: 4px; }
+  .control-head span.val { font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--blue); }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fafbfc;
+  }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi .num { font-size: 1.45rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi.blue .num { color: var(--blue); }
+  .kpi.teal .num { color: var(--teal); }
+  .kpi.orange .num { color: var(--orange); }
+  .chart-box { margin-top: 10px; }
+  svg { width: 100%; height: auto; display: block; }
+  .formula {
+    margin-top: 14px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  footer { margin-top: 22px; font-size: 0.82rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Dual-Machine Local AI VRAM Scheduling &amp; Utilization Simulator</h1>
+    <p class="subtitle">Companion Interactive Tool for <strong>vram-scheduling-utilization-lab (SW-04, v1.0.0)</strong> &mdash; Cheng-An Chen (ORCID: 0009-0001-7776-8742)</p>
+  </header>
+
+  <div class="banner">
+    <strong>Research-Nature Disclosure:</strong> Parameterized closed-form scenario simulation (uncalibrated against real production logs). Monetary outputs use illustrative valuations (NT$360,000 hardware / 36 mo = NT$10,000/mo; illustrative valuation slider) and support relative cross-strategy comparison only.
+  </div>
+
+  <div class="presets">
+    <button class="preset-btn" data-preset="A">Strategy A: Single-Item Alternating</button>
+    <button class="preset-btn" data-preset="B">Strategy B: Nightly Queue (No Eviction)</button>
+    <button class="preset-btn" data-preset="C">Strategy C: Forced Eviction + Small Batch</button>
+    <button class="preset-btn active" data-preset="D">Strategy D: Large Batch + Eviction + Off-Peak</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Scheduling &amp; Economic Parameters</h2>
+      <div class="control">
+        <div class="control-head"><span>Daily Scheduling Window <em>H</em> (hours/day)</span><span class="val" id="vH">18 h</span></div>
+        <input id="inH" type="range" min="2" max="24" step="1" value="18">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>Homogeneous Batch Size <em>b</em> (tasks/switch)</span><span class="val" id="vb">15</span></div>
+        <input id="inb" type="range" min="1" max="20" step="1" value="15">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>Model Changeover Time <em>s</em> (min/switch)</span><span class="val" id="vs">3.0 min</span></div>
+        <input id="ins" type="range" min="0.5" max="10" step="0.5" value="3.0">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>Pure Inference Time <em>&tau;</em> (min/task)</span><span class="val" id="vtau">8.0 min</span></div>
+        <input id="intau" type="range" min="2" max="20" step="0.5" value="8.0">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>KV-Cache Slowdown Multiplier <em>k</em></span><span class="val" id="vk">1.00&times;</span></div>
+        <input id="ink" type="range" min="1.00" max="1.60" step="0.05" value="1.00">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>OOM Interruption Loss Fraction <em>o</em></span><span class="val" id="vo">2%</span></div>
+        <input id="ino" type="range" min="0.00" max="0.40" step="0.01" value="0.02">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>Off-Peak Operating Share <em>&rho;</em></span><span class="val" id="vrho">75%</span></div>
+        <input id="inrho" type="range" min="0.00" max="1.00" step="0.05" value="0.75">
+      </div>
+      <div class="control">
+        <div class="control-head"><span>Illustrative Task Valuation <em>v</em> (TWD/task)</span><span class="val" id="vv">NT$120</span></div>
+        <input id="inv" type="range" min="10" max="200" step="5" value="120">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Simulated Performance &amp; Batch-Size Curve</h2>
+      <div class="kpis">
+        <div class="kpi blue"><div class="lbl">Effective Utilization &eta; (24h)</div><div class="num" id="kEta">71.71%</div></div>
+        <div class="kpi teal"><div class="lbl">Within-Window Efficiency &eta;_win</div><div class="num" id="kWin">95.61%</div></div>
+        <div class="kpi orange"><div class="lbl">Changeover Overhead &phi;</div><div class="num" id="kPhi">2.44%</div></div>
+        <div class="kpi"><div class="lbl">Monthly Completed Tasks N30</div><div class="num" id="kTasks">3,872.2</div></div>
+        <div class="kpi"><div class="lbl">Unit Task Cost (TWD)</div><div class="num" id="kCost">NT$2.71</div></div>
+        <div class="kpi"><div class="lbl">Illustrative Break-Even</div><div class="num" id="kBE">0.78 mo</div></div>
+      </div>
+
+      <div class="chart-box">
+        <svg id="batchSvg" viewBox="0 0 560 225"></svg>
+      </div>
+
+      <div class="formula" id="formulaBox"></div>
+    </div>
+  </div>
+
+  <footer>
+    MIT License &copy; 2026 Cheng-An Chen &bull; Zero-Dependency Offline HTML5 Simulator &bull; Preprint DOI: <a href="https://doi.org/10.5281/zenodo.25710521" style="color:#0072b2">10.5281/zenodo.25710521</a> &bull; Software SW-04 DOI: <a href="https://doi.org/10.5281/zenodo.25710523" style="color:#0072b2">10.5281/zenodo.25710523</a> &bull; <a href="https://github.com/gogobrian888/vram-scheduling-utilization-lab" style="color:#0072b2">GitHub</a>
+  </footer>
+</div>
+
+<script>
+const PRESETS = {
+  A: { H: 6,  b: 1,  s: 3.0, tau: 8.0, k: 1.35, o: 0.15, rho: 0.10, v: 120 },
+  B: { H: 12, b: 2,  s: 3.0, tau: 8.0, k: 1.20, o: 0.25, rho: 0.50, v: 120 },
+  C: { H: 16, b: 5,  s: 3.0, tau: 8.0, k: 1.05, o: 0.04, rho: 0.65, v: 120 },
+  D: { H: 18, b: 15, s: 3.0, tau: 8.0, k: 1.00, o: 0.02, rho: 0.75, v: 120 },
+};
+
+function compute(p) {
+  const T = p.tau * p.k + p.s / p.b;
+  const U = 60 * p.H * (1 - p.o);
+  const N = U / T;
+  const N30 = 30 * N;
+  const eta = 100 * (N * p.tau / 60) / 24;
+  const etaWin = eta / (p.H / 24);
+  const phi = 100 * (p.s / p.b) / T;
+  const avgRate = p.rho * 2.00 + (1 - p.rho) * 5.80;
+  const E = 30 * p.H * 0.30 * avgRate;
+  const C = (10000 + E) / N30;
+  const net = N30 * p.v - E;
+  const B = net > 0 ? 360000 / net : Infinity;
+  return { T, U, N, N30, eta, etaWin, phi, E, C, B };
+}
+
+function getParams() {
+  return {
+    H: +document.getElementById("inH").value,
+    b: +document.getElementById("inb").value,
+    s: +document.getElementById("ins").value,
+    tau: +document.getElementById("intau").value,
+    k: +document.getElementById("ink").value,
+    o: +document.getElementById("ino").value,
+    rho: +document.getElementById("inrho").value,
+    v: +document.getElementById("inv").value,
+  };
+}
+
+function renderChart(p) {
+  const svg = document.getElementById("batchSvg");
+  const W = 560, H = 225, l = 48, r = 48, t = 24, bm = 34;
+  const pw = W - l - r, ph = H - t - bm;
+  const bs = [];
+  for (let i = 1; i <= 20; i++) bs.push(i);
+  const pts = bs.map(b => ({ b, ...compute({ ...p, b }) }));
+  const maxPhi = Math.max(35, Math.ceil(pts[0].phi / 5) * 5 + 5);
+  const maxEta = Math.max(80, Math.ceil(pts[pts.length - 1].eta / 10) * 10);
+
+  const sx = b => l + ((b - 1) / 19) * pw;
+  const syPhi = v => t + ph - (v / maxPhi) * ph;
+  const syEta = v => t + ph - (v / maxEta) * ph;
+
+  const linePhi = pts.map(q => `${sx(q.b).toFixed(1)},${syPhi(q.phi).toFixed(1)}`).join(" ");
+  const lineEta = pts.map(q => `${sx(q.b).toFixed(1)},${syEta(q.eta).toFixed(1)}`).join(" ");
+  const cur = pts[p.b - 1];
+
+  svg.innerHTML = `
+    <rect x="${sx(5)}" y="${t}" width="${sx(10)-sx(5)}" height="${ph}" fill="#e8f4f8" opacity="0.8"/>
+    <text x="${(sx(5)+sx(10))/2}" y="${t+12}" text-anchor="middle" font-size="9.5" fill="#004c78" font-weight="600">b = 5–10</text>
+    <rect x="${l}" y="${t}" width="${pw}" height="${ph}" fill="none" stroke="#9ca3af" stroke-width="1"/>
+    <polyline fill="none" stroke="#d55e00" stroke-width="2.4" points="${linePhi}"/>
+    <polyline fill="none" stroke="#0072b2" stroke-width="2.4" points="${lineEta}"/>
+    <line x1="${sx(p.b)}" y1="${t}" x2="${sx(p.b)}" y2="${t+ph}" stroke="#6b7280" stroke-dasharray="3,3"/>
+    <circle cx="${sx(p.b)}" cy="${syPhi(cur.phi)}" r="4.5" fill="#d55e00" stroke="#fff" stroke-width="1.2"/>
+    <circle cx="${sx(p.b)}" cy="${syEta(cur.eta)}" r="4.5" fill="#0072b2" stroke="#fff" stroke-width="1.2"/>
+    <text x="${l-6}" y="${t+8}" text-anchor="end" font-size="9.5" fill="#d55e00">${maxPhi}%</text>
+    <text x="${l-6}" y="${t+ph}" text-anchor="end" font-size="9.5" fill="#d55e00">0%</text>
+    <text x="${l+pw+6}" y="${t+8}" text-anchor="start" font-size="9.5" fill="#0072b2">${maxEta}%</text>
+    <text x="${l+pw+6}" y="${t+ph}" text-anchor="start" font-size="9.5" fill="#0072b2">0%</text>
+    <text x="${l}" y="${t+ph+14}" text-anchor="middle" font-size="9.5" fill="#374151">1</text>
+    <text x="${sx(5)}" y="${t+ph+14}" text-anchor="middle" font-size="9.5" fill="#374151">5</text>
+    <text x="${sx(10)}" y="${t+ph+14}" text-anchor="middle" font-size="9.5" fill="#374151">10</text>
+    <text x="${sx(15)}" y="${t+ph+14}" text-anchor="middle" font-size="9.5" fill="#374151">15</text>
+    <text x="${sx(20)}" y="${t+ph+14}" text-anchor="middle" font-size="9.5" fill="#374151">20</text>
+    <text x="${W/2}" y="${H-4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111827">Batch Size b (orange = Changeover φ%, blue = Utilization η%)</text>
+    <text x="${W/2}" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">Batch-Size Sweep at Current Settings (Current b = ${p.b})</text>
+  `;
+}
+
+function update() {
+  const p = getParams();
+  document.getElementById("vH").textContent = `${p.H} h`;
+  document.getElementById("vb").textContent = `${p.b}`;
+  document.getElementById("vs").textContent = `${p.s.toFixed(1)} min`;
+  document.getElementById("vtau").textContent = `${p.tau.toFixed(1)} min`;
+  document.getElementById("vk").textContent = `${p.k.toFixed(2)}×`;
+  document.getElementById("vo").textContent = `${Math.round(p.o * 100)}%`;
+  document.getElementById("vrho").textContent = `${Math.round(p.rho * 100)}%`;
+  document.getElementById("vv").textContent = `NT$${p.v}`;
+
+  const r = compute(p);
+  document.getElementById("kEta").textContent = `${r.eta.toFixed(2)}%`;
+  document.getElementById("kWin").textContent = `${r.etaWin.toFixed(2)}%`;
+  document.getElementById("kPhi").textContent = `${r.phi.toFixed(2)}%`;
+  document.getElementById("kTasks").textContent = r.N30.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  document.getElementById("kCost").textContent = `NT$${r.C.toFixed(2)}`;
+  document.getElementById("kBE").textContent = isFinite(r.B) ? `${r.B.toFixed(2)} mo` : "N/A";
+  document.getElementById("formulaBox").textContent =
+    `T = ${p.tau.toFixed(1)}*${p.k.toFixed(2)} + ${p.s.toFixed(1)}/${p.b} = ${r.T.toFixed(2)} min | ` +
+    `U = ${r.U.toFixed(1)} min/day | E = NT$${r.E.toFixed(2)}/mo (${(r.E/(10000+r.E)*100).toFixed(2)}% of total cost)`;
+
+  renderChart(p);
+}
+
+document.querySelectorAll("input[type=range]").forEach(el => {
+  el.addEventListener("input", () => {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    update();
+  });
+});
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const pr = PRESETS[btn.dataset.preset];
+    document.getElementById("inH").value = pr.H;
+    document.getElementById("inb").value = pr.b;
+    document.getElementById("ins").value = pr.s;
+    document.getElementById("intau").value = pr.tau;
+    document.getElementById("ink").value = pr.k;
+    document.getElementById("ino").value = pr.o;
+    document.getElementById("inrho").value = pr.rho;
+    document.getElementById("inv").value = pr.v;
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    update();
+  });
+});
+
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 410" width="860" height="410">
+<style>
+  text { font-family: "DejaVu Sans", "Helvetica Neue", Arial, sans-serif; fill: #111111; }
+  .main-title { font-size: 14px; font-weight: 700; }
+  .panel-title { font-size: 11.8px; font-weight: 700; }
+  .axis-label { font-size: 10.5px; font-weight: 600; }
+  .tick { font-size: 9.8px; fill: #222222; }
+  .val { font-size: 9.2px; font-weight: 700; }
+  .legend { font-size: 9.8px; }
+</style>
+<rect x="0" y="0" width="860" height="410" fill="#FFFFFF"/>
+<text x="430.0" y="22" text-anchor="middle" class="main-title">Calendar Utilization vs. Within-Window Efficiency and Exact Shapley Attribution</text>
+<text x="233.5" y="48" text-anchor="middle" class="panel-title">(a) Calendar Utilization &#951; vs. Within-Window Efficiency &#951;<tspan dy="3" font-size="8.5">win</tspan></text>
+<line x1="56" y1="331.0" x2="411" y2="331.0" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="48" y="334.2" text-anchor="end" class="tick">0%</text>
+<line x1="56" y1="280.5" x2="411" y2="280.5" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="48" y="283.7" text-anchor="end" class="tick">20%</text>
+<line x1="56" y1="230.0" x2="411" y2="230.0" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="48" y="233.2" text-anchor="end" class="tick">40%</text>
+<line x1="56" y1="179.6" x2="411" y2="179.6" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="48" y="182.8" text-anchor="end" class="tick">60%</text>
+<line x1="56" y1="129.1" x2="411" y2="129.1" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="48" y="132.3" text-anchor="end" class="tick">80%</text>
+<line x1="56" y1="78.6" x2="411" y2="78.6" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="48" y="81.8" text-anchor="end" class="tick">100%</text>
+<rect x="56" y="66" width="355" height="265" fill="none" stroke="#222222" stroke-width="1.1"/>
+<rect x="70.4" y="299.9" width="28.0" height="31.1" fill="#0072B2" rx="2"/>
+<text x="84.4" y="294.9" text-anchor="middle" class="val" fill="#004C78">12.3%</text>
+<rect x="102.4" y="206.6" width="28.0" height="124.4" fill="#009E73" rx="2"/>
+<text x="116.4" y="201.6" text-anchor="middle" class="val" fill="#00664B">49.3%</text>
+<text x="100.4" y="348" text-anchor="middle" class="tick">A (6h)</text>
+<rect x="159.1" y="262.8" width="28.0" height="68.2" fill="#0072B2" rx="2"/>
+<text x="173.1" y="257.8" text-anchor="middle" class="val" fill="#004C78">27.0%</text>
+<rect x="191.1" y="194.6" width="28.0" height="136.4" fill="#009E73" rx="2"/>
+<text x="205.1" y="189.6" text-anchor="middle" class="val" fill="#00664B">54.1%</text>
+<text x="189.1" y="348" text-anchor="middle" class="tick">B (12h)</text>
+<rect x="247.9" y="187.4" width="28.0" height="143.6" fill="#0072B2" rx="2"/>
+<text x="261.9" y="182.4" text-anchor="middle" class="val" fill="#004C78">56.9%</text>
+<rect x="279.9" y="115.6" width="28.0" height="215.4" fill="#009E73" rx="2"/>
+<text x="293.9" y="110.6" text-anchor="middle" class="val" fill="#00664B">85.3%</text>
+<text x="277.9" y="348" text-anchor="middle" class="tick">C (16h)</text>
+<rect x="336.6" y="150.0" width="28.0" height="181.0" fill="#0072B2" rx="2"/>
+<text x="350.6" y="145.0" text-anchor="middle" class="val" fill="#004C78">71.7%</text>
+<rect x="368.6" y="89.7" width="28.0" height="241.3" fill="#009E73" rx="2"/>
+<text x="382.6" y="84.7" text-anchor="middle" class="val" fill="#00664B">95.6%</text>
+<text x="366.6" y="348" text-anchor="middle" class="tick">D (18h)</text>
+<rect x="68" y="365" width="12" height="10" fill="#0072B2" rx="1.5"/>
+<text x="85" y="374" class="legend">Calendar &#951; (% of 24h)</text>
+<rect x="221" y="365" width="12" height="10" fill="#009E73" rx="1.5"/>
+<text x="238" y="374" class="legend">Within-window &#951;<tspan dy="2.5" font-size="7.5">win</tspan><tspan dy="-2.5"> (% of H)</tspan></text>
+<text x="669.5" y="48" text-anchor="middle" class="panel-title">(b) Exact Shapley Attribution of &#916;&#951; (percentage points)</text>
+<line x1="540.0" y1="66" x2="540.0" y2="331" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="540.0" y="348" text-anchor="middle" class="tick">+0</text>
+<line x1="601.5" y1="66" x2="601.5" y2="331" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="601.5" y="348" text-anchor="middle" class="tick">+10</text>
+<line x1="662.9" y1="66" x2="662.9" y2="331" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="662.9" y="348" text-anchor="middle" class="tick">+20</text>
+<line x1="724.4" y1="66" x2="724.4" y2="331" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="724.4" y="348" text-anchor="middle" class="tick">+30</text>
+<line x1="785.8" y1="66" x2="785.8" y2="331" stroke="#E2E7EC" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="785.8" y="348" text-anchor="middle" class="tick">+40</text>
+<rect x="540" y="66" width="295" height="265" fill="none" stroke="#222222" stroke-width="1.1"/>
+<text x="530" y="102.6" text-anchor="end" class="axis-label">Window H</text>
+<rect x="540" y="77.6" width="215.3" height="20.0" fill="#0072B2" rx="2"/>
+<text x="760.3" y="91.1" class="val" fill="#004C78">+35.02 pp</text>
+<rect x="540" y="100.6" width="70.5" height="20.0" fill="#D55E00" rx="2"/>
+<text x="615.5" y="114.1" class="val" fill="#A63F00">+11.48 pp</text>
+<text x="530" y="168.9" text-anchor="end" class="axis-label">Eviction o</text>
+<rect x="540" y="143.9" width="31.7" height="20.0" fill="#0072B2" rx="2"/>
+<text x="576.7" y="157.4" class="val" fill="#004C78">+5.16 pp</text>
+<rect x="540" y="166.9" width="60.7" height="20.0" fill="#D55E00" rx="2"/>
+<text x="605.7" y="180.4" class="val" fill="#A63F00">+9.87 pp</text>
+<text x="530" y="235.1" text-anchor="end" class="axis-label">KV Buffer k</text>
+<rect x="540" y="210.1" width="59.0" height="20.0" fill="#0072B2" rx="2"/>
+<text x="604.0" y="223.6" class="val" fill="#004C78">+9.60 pp</text>
+<rect x="540" y="233.1" width="29.8" height="20.0" fill="#D55E00" rx="2"/>
+<text x="574.8" y="246.6" class="val" fill="#A63F00">+4.85 pp</text>
+<text x="530" y="301.4" text-anchor="end" class="axis-label">Batching b</text>
+<rect x="540" y="276.4" width="59.0" height="20.0" fill="#0072B2" rx="2"/>
+<text x="604.0" y="289.9" class="val" fill="#004C78">+9.60 pp</text>
+<rect x="540" y="299.4" width="22.5" height="20.0" fill="#D55E00" rx="2"/>
+<text x="567.5" y="312.9" class="val" fill="#A63F00">+3.66 pp</text>
+<rect x="525" y="365" width="12" height="10" fill="#0072B2" rx="1.5"/>
+<text x="542" y="374" class="legend">A &#8594; D (+59.39 pp)</text>
+<rect x="675" y="365" width="12" height="10" fill="#D55E00" rx="1.5"/>
+<text x="692" y="374" class="legend">B &#8594; C (+29.86 pp)</text>
+</svg>

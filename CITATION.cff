@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software or simulation outputs, please cite both the software archive and the companion preprint."
+title: "vram-scheduling-utilization-lab: Zero-Dependency Python Simulation Engine & Interactive Calculator for Dual-Machine Local AI VRAM Scheduling, Batching Overhead, and Shapley Utilization Attribution"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/gogobrian888/vram-scheduling-utilization-lab"
+doi: "10.5281/zenodo.25710523"
+authors:
+  - family-names: "Chen"
+    given-names: "Cheng-An"
+    orcid: "https://orcid.org/0009-0001-7776-8742"
+    affiliation: "Independent Researcher, Taiwan"
+keywords:
+  - local AI
+  - VRAM scheduling
+  - homogeneous batching
+  - changeover overhead
+  - OOM eviction
+  - KV cache
+  - utilization
+  - Shapley attribution
+  - parameterized simulation
+preferred-citation:
+  type: article
+  title: "Where Does Local AI Utilization Leak? A Parameterized Simulation of VRAM Batching and Changeover Overhead in Dual-Machine On-Premises Systems"
+  authors:
+    - family-names: "Chen"
+      given-names: "Cheng-An"
+      orcid: "https://orcid.org/0009-0001-7776-8742"
+      affiliation: "Independent Researcher, Taiwan"
+  year: 2026
+  publisher: "Zenodo"
+  doi: "10.5281/zenodo.25710521"

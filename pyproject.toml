@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vram-scheduling-utilization-lab"
+version = "1.0.0"
+description = "Zero-dependency Python simulation engine & standalone interactive simulator for dual-machine local AI VRAM scheduling, homogeneous batching overhead, and Shapley utilization attribution."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Cheng-An Chen"}
+]
+keywords = [
+  "local AI",
+  "VRAM scheduling",
+  "batch aggregation",
+  "changeover overhead",
+  "OOM eviction",
+  "KV cache",
+  "utilization",
+  "Shapley attribution",
+  "parameterized simulation"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering"
+]
+
+[project.urls]
+Homepage = "https://github.com/gogobrian888/vram-scheduling-utilization-lab"
+Repository = "https://github.com/gogobrian888/vram-scheduling-utilization-lab"
+"Zenodo Software DOI" = "https://doi.org/10.5281/zenodo.25710523"
+"Companion Preprint DOI" = "https://doi.org/10.5281/zenodo.25710521"
+
+[project.scripts]
+vram-sched = "vram_scheduling.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
